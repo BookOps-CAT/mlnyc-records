@@ -444,7 +444,6 @@ class TeacherSetCopy:
                             ("n", f"{title}"),
                             ("l", "eduls"),
                             ("o", "m"),
-                            ("q", "30010"),
                             ("t", "252"),
                             ("u", "-"),
                             ("v", "LOGDOE/mlnyc-bot"),
