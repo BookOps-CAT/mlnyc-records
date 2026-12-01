@@ -153,7 +153,8 @@ class TestWorldcatManager:
         [
             ("book", " AND x4:PrintBook"),
             ("playaway", " AND x0:AudioBook AND kw:playaway"),
-            ("game", ""),
+            ("game", " AND x0:Game"),
+            ("textile", ""),
         ],
     )
     def test_get_worldcat_data_for_part_title_search(

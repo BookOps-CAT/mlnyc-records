@@ -96,6 +96,7 @@ class WorldcatManager:
         "playaway": "x0:AudioBook AND kw:playaway",
         "lprint": "x4:LargePrint",
         "book": "x4:PrintBook",
+        "game": "x0:Game",
     }
 
     def __init__(self) -> None:

@@ -9,6 +9,7 @@ class ComponentFormat(StrEnum):
     dvd = "DVD"
     book = "book"
     playaway = "Playaway audiobook"
+    game = "Game"
 
 
 class GradeReadingLevel(StrEnum):
