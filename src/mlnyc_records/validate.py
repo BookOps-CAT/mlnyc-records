@@ -1,5 +1,8 @@
+"""Pydantic models used to validate Teacher Set records and component parts."""
+
 import logging
-from typing import Any, Sequence
+from collections.abc import Sequence
+from typing import Any
 
 from pydantic import BaseModel, ConfigDict, model_serializer
 
@@ -7,6 +10,8 @@ logger = logging.getLogger(__name__)
 
 
 class WorldcatSetPartModel(BaseModel):
+    """A teacher set component part with metadata from WorldCat Metadata API."""
+
     copies: int
     description: str
     isbn: str
@@ -17,6 +22,7 @@ class WorldcatSetPartModel(BaseModel):
     pub_date: str | None = None
 
     def entry_dict(self) -> dict[str, Any]:
+        """Create a dictionary containing data for MARC 700/730 added entry."""
         subfields = []
         if self.title[-1] not in ["!", "?", ")", "]"]:
             self.title = f"{self.title.strip('.')}."
@@ -46,6 +52,7 @@ class WorldcatSetPartModel(BaseModel):
         return {"tag": tag, "ind1": ind1, "ind2": "2", "subfields": subfields}
 
     def summary_component(self) -> tuple[str, str]:
+        """Output components to a tuple of strings for model serialization."""
         return (
             self.title.strip("."),
             self.description.strip("."),
@@ -55,18 +62,24 @@ class WorldcatSetPartModel(BaseModel):
 
 
 class SpecialFormatSetPartModel(BaseModel):
+    """A teacher set special format component part."""
+
     copies: int
     title: str
     description: str = ""
 
     def entry_dict(self) -> dict[str, Any]:
+        """Empty dict to exclude special format component from list of added entries."""
         return {}
 
     def summary_component(self) -> tuple[str, str]:
+        """Output components to a tuple of strings for model serialization."""
         return (self.title.strip("."), self.description.strip("."), self.copies)
 
 
 class TeacherSetModel(BaseModel):
+    """Pydantic model for a Teacher Set."""
+
     model_config = ConfigDict(extra="allow")
 
     contents_note: str
@@ -86,6 +99,7 @@ class TeacherSetModel(BaseModel):
 
     @model_serializer
     def dump_model(self) -> dict[str, Any]:
+        """Output Teacher Set data to a dictionary."""
         return {
             "added_entries": [i.entry_dict() for i in self.parts if i.entry_dict()],
             "components": [

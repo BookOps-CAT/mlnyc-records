@@ -28,8 +28,8 @@ def setup_logging(caplog) -> None:
 
 class MockDatetimeNow(datetime.datetime):
     @classmethod
-    def today(cls, tzinfo=datetime.timezone.utc) -> "MockDatetimeNow":
-        return cls(2000, 1, 1, 1, 0, 0, 0, tzinfo=datetime.timezone.utc)
+    def now(cls, tz=datetime.UTC) -> MockDatetimeNow:
+        return cls(2000, 1, 1, 1, 0, 0, 0, tzinfo=datetime.UTC)
 
 
 @pytest.fixture(autouse=True)

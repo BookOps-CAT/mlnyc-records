@@ -1,3 +1,5 @@
+"""Component parts of MLN Teacher Set objects."""
+
 import logging
 from dataclasses import dataclass
 
@@ -14,13 +16,15 @@ class BookSetPart:
         format: str | None = None,
         title: str | None = None,
     ) -> None:
+        """Initialize BookSetPart instance."""
         self.copies = copies
         self.isbn = self.norm_isbn(isbn)
         self.format = format
         self.title = title
 
     @property
-    def isbn(self):
+    def isbn(self) -> str:
+        """ISBN for a book component within a Teacher Set."""
         return self._isbn
 
     @isbn.setter
@@ -28,12 +32,16 @@ class BookSetPart:
         self._isbn = self.norm_isbn(value)
 
     def norm_isbn(self, isbn: str | int) -> str:
-        norm_isbn = self.normalize_isbn(isbn)
+        """Normalize ISBN removing hyphens and adding leading zeros to ISBN 10s."""
+        norm_isbn = isbn.strip(".").replace("-", "").replace(" ", "")
+        if len(norm_isbn) == 9:
+            norm_isbn = f"0{norm_isbn}"
         if not self.is_valid_upc(norm_isbn) and not self.is_valid_isbn(norm_isbn):
             raise ValueError(f"ISBN/UPC is invalid: {isbn}.")
         return norm_isbn
 
     def is_valid_isbn(self, isbn_str: str) -> bool:
+        """Check if an ISBN is valid by calculating check digit."""
         clean_isbn = isbn_str.strip(".").replace("-", "").replace(" ", "")
         if len(clean_isbn) == 10:
             if not clean_isbn[:9].isdigit():
@@ -60,6 +68,7 @@ class BookSetPart:
         return False
 
     def is_valid_upc(self, upc_str: str) -> bool:
+        """Check if a UPC is valid by calculating check digit."""
         clean_upc = upc_str.strip(".").replace("-", "").replace(" ", "")
         if len(clean_upc) != 12 or not clean_upc.isdigit():
             return False
@@ -72,24 +81,22 @@ class BookSetPart:
         check_digit = int(clean_upc[-1])
         return (total + check_digit) % 10 == 0
 
-    def normalize_isbn(self, isbn_str: str) -> str:
-        clean_isbn = isbn_str.strip(".").replace("-", "").replace(" ", "")
-        if len(clean_isbn) == 9:
-            clean_isbn = f"0{clean_isbn}"
-        return clean_isbn
+
+@dataclass
+class ControlField:
+    """A control field within a MARC record."""
+
+    tag: str
+    data: str | None
 
 
 @dataclass
 class DataField:
+    """A data field within a MARC record."""
+
     tag: str
     indicators: tuple[str, str]
     subfields: list[tuple[str, str]]
-
-
-@dataclass
-class FixedField:
-    tag: str
-    data: str | None
 
 
 @dataclass(frozen=True)
@@ -103,7 +110,7 @@ class SpecialFormatSetPart:
 
 @dataclass
 class WorldcatSetPart:
-    """A book included within a Teacher Set."""
+    """WorldCat metadata for a book included within a Teacher Set."""
 
     copies: int
     description: str

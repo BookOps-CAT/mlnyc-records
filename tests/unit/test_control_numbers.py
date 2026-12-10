@@ -1,5 +1,5 @@
 import os
-from typing import Generator
+from collections.abc import Generator
 
 import pytest
 from dotenv import load_dotenv
@@ -55,20 +55,20 @@ class TestControlNumberGenerator:
         generator = ControlNumberGenerator("foo.json")
         assert generator.next_number == 3
         assert list(generator.used_numbers) == [1, 2]
-        control_number = generator.next_control_number()
+        control_number = generator.get_next_control_number()
         assert control_number == "nn-mlnyc-0000003"
         assert list(generator.used_numbers) == [1, 2, 3]
         assert generator.next_number == 4
 
     def test_next_control_number_no_file(self, caplog):
         generator = ControlNumberGenerator("foo.json")
-        control_number = generator.next_control_number()
+        control_number = generator.get_next_control_number()
         assert control_number == "nn-mlnyc-0000001"
         assert caplog.records == []
 
     def test_save_state_write_to_file(self, mock_ctrl_num_too_low, mock_session):
         generator = ControlNumberGenerator("foo.json")
-        control_number = generator.next_control_number()
+        control_number = generator.get_next_control_number()
         assert control_number == "nn-mlnyc-0000003"
         generator.save_state()
         assert list(generator.used_numbers) == [1, 2, 3]
@@ -76,7 +76,7 @@ class TestControlNumberGenerator:
 
 
 @pytest.fixture(scope="class")
-def live_creds() -> Generator[None, None, None]:
+def live_creds() -> Generator[None]:
     load_dotenv()
     yield
     os.environ["WORLDCAT_KEY"] = "worldcat_key"
@@ -90,11 +90,11 @@ class TestControlNumberGeneratorLive:
     @pytest.mark.livetest
     def test_next_control_number_too_high(self, mock_number_too_high, live_creds):
         generator = ControlNumberGenerator("foo.json")
-        control_number = generator.next_control_number()
+        control_number = generator.get_next_control_number()
         assert control_number == "nn-mlnyc-0002652"
 
     @pytest.mark.livetest
     def test_next_control_number_too_low(self, mock_number_too_low, live_creds):
         generator = ControlNumberGenerator("foo.json")
-        control_number = generator.next_control_number()
+        control_number = generator.get_next_control_number()
         assert control_number == "nn-mlnyc-0002652"

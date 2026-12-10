@@ -1,3 +1,5 @@
+"""Create and manage control numbers for MLN MARC records."""
+
 from __future__ import annotations
 
 import json
@@ -10,14 +12,24 @@ logger = logging.getLogger(__name__)
 
 
 class ControlNumberGenerator:
-    def __init__(self, state_file: str, start: int = 1):
+    """Generator for MLNYC control numbers."""
+
+    def __init__(self, state_file: str, start: int = 1) -> None:
+        """Initialize ControlNumberGenerator instance.
+
+        Args:
+            state_file: json file where use control numbers are stored
+            start: the first control number to start with
+
+        """
         self.state_path = Path(state_file)
         self.used_numbers = set()
         self.next_number = start
 
         self._load_state()
 
-    def _load_state(self):
+    def _load_state(self) -> None:
+        """Load existing control number file."""
         if not self.state_path.exists():
             return
         data = json.loads(self.state_path.read_text())
@@ -41,17 +53,20 @@ class ControlNumberGenerator:
     def _format(self, number: int) -> str:
         return f"nn-mlnyc-{number:07d}"
 
-    def next_control_number(self) -> str:
+    def get_next_control_number(self) -> str:
+        """Retrieve next control number in sequence."""
         number = self.next_number
         self.used_numbers.add(number)
         self.next_number += 1
         return self._format(number)
 
     def save_state(self) -> None:
+        """Save recently used control numbers to JSON file."""
         json_data = json.dumps({"used_numbers": sorted(self.used_numbers)})
         self.state_path.write_text(json_data)
 
     def check_control_number(self, session: PlatformManager) -> bool:
+        """Check if a control number exists in Sierra."""
         ctrl_number = self._format(number=self.last_used)
         bib_data = session.search_platform_bibs(control_number=ctrl_number)
         if bib_data:

@@ -1,3 +1,5 @@
+"""MyLibraryNYC record builder CLI."""
+
 import logging
 import logging.config
 
@@ -9,9 +11,12 @@ from mlnyc_records.commands import build_records
 logger = logging.getLogger("mlnyc_records")
 
 
-def get_log_config():
+@click.group()
+def mlnyc_records() -> None:
+    """CLI for creating MARC record for MLNYC teacher sets."""
+    load_dotenv()
     log_format = "%(app)s-%(asctime)s-%(filename)s-%(lineno)d-%(levelname)s-%(message)s"
-    config = {
+    logger_dict = {
         "version": 1,
         "disable_existing_loggers": False,
         "formatters": {
@@ -42,22 +47,15 @@ def get_log_config():
             }
         },
     }
-    return config
-
-
-@click.group()
-def mlnyc_records() -> None:
-    """CLI for creating MARC record for MLNYC teacher sets."""
-    load_dotenv()
-    logger_dict = get_log_config()
     logging.config.dictConfig(logger_dict)
-    pass
 
 
 @mlnyc_records.command("build", short_help="Build new Teacher Set records")
 def build_teacher_set_bibs() -> None:
+    """Build teacher set records for new JSON files."""
     build_records()
 
 
-def main():
+def main() -> None:
+    """Launch MLN record builder CLI."""
     mlnyc_records()

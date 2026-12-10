@@ -1,11 +1,13 @@
+"""Domain models for MyLibraryNYC Teacher Sets."""
+
 import datetime
 import logging
 from typing import Any
 
 from mlnyc_records.components import (
     BookSetPart,
+    ControlField,
     DataField,
-    FixedField,
     SpecialFormatSetPart,
     WorldcatSetPart,
 )
@@ -24,14 +26,14 @@ logger = logging.getLogger(__name__)
 
 
 class SetData:
-    """A data model for a copy of a MyLibraryNYC TeacherSet."""
+    """A model for submitted data to be made into MARC records for a Teacher Set."""
 
     def __init__(
         self,
         copies_of_set: int,
         grade_level: str,
-        language: str,
         items: list[dict[str, str]],
+        language: str,
         set_title: str,
         set_type: str,
         subject: str,
@@ -39,6 +41,21 @@ class SetData:
         local_topic_term: list[str] | None = None,
         special_formats: list[dict[str, str]] | None = None,
     ) -> None:
+        """Initialize a SetData instance.
+
+        Args:
+            copies_of_set: how many copies of the set (ie. bib records) to create
+            grade_level: grade level range for the set as a string
+            items: a list of components of the set as dictionaries
+            language: primary language for the set as a string
+            set_title: the title for the set as a string
+            set_type: the type of set (eg. book club or topic set) as a string
+            subject: the primary subject of the set as a string
+            local_genre_term: an optional list of genres for the set
+            local_topic_term: an optional list of topics for the set
+            special_formats: an optional list of non-book components as dictionaries
+
+        """
         self.copies_of_set = copies_of_set
         self.grade_level = GradeReadingLevel(grade_level)
         self.language = Language(language)
@@ -61,18 +78,21 @@ class SetData:
 
     @property
     def enhanced(self) -> str | None:
+        """A marker indicating that a Teacher Set contains special formats."""
         if self.special_formats:
             return "E"
         return None
 
     @property
     def record_type(self) -> str:
+        """Record type/Leader 06 for the given set."""
         if self.enhanced:
             return "o"
         return "a"
 
     @property
     def study_program_info(self) -> SubjectStudyProgram:
+        """Subject study program (to be mapped to MARC 526$a)."""
         lang_stub = self.language.name
         lang_list = ["CHI", "ENG", "FRE", "SPA"]
         if self.subject == "Language Arts" and self.language.name in lang_list:
@@ -80,21 +100,32 @@ class SetData:
         return SubjectStudyProgram(self.subject)
 
     def get_worldcat_data_for_items(self) -> list[dict[str, Any]]:
+        """Query WorldCat Metadata API for data for components of Teacher Set."""
         items = []
         with WorldcatManager() as manager:
             for item in self.items:
                 worldcat_part = manager.get_worldcat_data_for_part(
-                    isbn=item.isbn, index="sn", format=item.format, title=item.title
+                    isbn=item.isbn, format=item.format, title=item.title
                 )
-                worldcat_part.update(
-                    {"isbn": item.isbn, "format": item.format, "copies": item.copies}
-                )
+                worldcat_part["copies"] = item.copies
                 items.append(worldcat_part)
         return items
 
 
 class TeacherSet:
+    """A data model for a copy of a MyLibraryNYC TeacherSet."""
+
     def __init__(self, set_data: SetData, worldcat_parts: list[dict[str, Any]]) -> None:
+        """Initialize a TeacherSet object.
+
+        Args:
+            set_data:
+                teacher set metadata as a SetData object
+            worldcat_parts:
+                a list of dictionaries containing WorldCat metadata for teacher
+                set component parts
+
+        """
         self._set_data = set_data
 
         self.copies_of_set = self._set_data.copies_of_set
@@ -111,6 +142,7 @@ class TeacherSet:
 
     @property
     def contents_note(self) -> str:
+        """Note containing list of components of set (to be mapped to MARC 500$a)."""
         part_list = []
         special_formats = []
         for part in self.parts:
@@ -119,15 +151,16 @@ class TeacherSet:
             if isinstance(part, SpecialFormatSetPart):
                 special_formats.append("".join([copies, f" {title}(s), "]))
             elif part.copies > 1:
-                part_list.append("".join([copies, ' copies of "', title, '", ']))
+                part_list.append(f'{copies} copies of "{title}", ')
             else:
-                part_list.append("".join([copies, ' copy of "', title, '", ']))
+                part_list.append(f'{copies} copy of "{title}", ')
         if self._set_data.special_formats:
             part_list.extend(special_formats)
         return f"Set consists of {''.join(part_list).rstrip(', ')}."
 
     @property
     def parts(self) -> list[WorldcatSetPart]:
+        """Component parts of teacher set."""
         parts = []
         for worldcat_part in self.worldcat_parts:
             parts.append(
@@ -137,7 +170,7 @@ class TeacherSet:
                     author=worldcat_part.get("author_name"),
                     author_dates=worldcat_part.get("author_dates"),
                     pub_date=worldcat_part.get("pub_date"),
-                    description=worldcat_part["description"],
+                    description=worldcat_part.get("description", ""),
                     copies=worldcat_part["copies"],
                     format=ComponentFormat[worldcat_part["format"]],
                 )
@@ -148,10 +181,12 @@ class TeacherSet:
 
     @property
     def physical_description(self) -> str:
+        """Physical description of set (ie. total number of items) for MARC 300$a."""
         return f"{sum([i.copies for i in self.parts])} item(s)"
 
     @property
     def pub_dates(self) -> list[str]:
+        """All publication dates for all components of the set (for MARC 008 07-14)."""
         all_pub_dates = []
         fuzzy_dates = []
         for part in self.parts:
@@ -175,6 +210,7 @@ class TeacherSetCopy:
         added_entries: list[dict[str, Any]],
         components: list[tuple[str, str]],
         contents_note: str,
+        copies_of_set: int,
         copy_number: int,
         grade_level: GradeReadingLevel,
         language: Language,
@@ -185,12 +221,34 @@ class TeacherSetCopy:
         study_program_info: SubjectStudyProgram,
         set_title: str,
         set_type: SetTypeFormat,
-        copies_of_set: int,
         control_number: str | None = None,
         enhanced: str | None = None,
         local_genre_term: list[str] | None = None,
         local_topic_term: list[str] | None = None,
     ) -> None:
+        """Initialize a TeacherSetCopy instance.
+
+        Args:
+            added_entries: a list of dictionaries representing added entries for the set
+            components: a list of tuples representing component parts of set
+            contents_note: a string listing components of the set
+            copies_of_set: total number of copies of the set
+            copy_number: the copy number for this instance of the set
+            grade_level: grade level range for the set as a GradeReadingLevel enum
+            language: primary language for the set as a Language enum
+            physical_description: a string listing the total number of items in the set
+            pub_dates: a list of all publication dates for components of set as strings
+            record_type: record type/Leader 06 for the given set.
+            shelf_number: the shelf number where the set will be stored as a string
+            set_title: the title for the set as a string
+            set_type: the type of set as a SetTypeFormat enum
+            study_program_info: primary subject/study program info for the set
+            control_number: the control number used by all copies of the set
+            enhanced: string noting whether or not the set contains special formats
+            local_genre_term: an optional list of genres for the set
+            local_topic_term: an optional list of topics for the set
+
+        """
         self.added_entries = added_entries
         self.components = components
         self.contents_note = contents_note
@@ -212,25 +270,28 @@ class TeacherSetCopy:
 
     @property
     def leader(self) -> str:
+        """MARC leader for the set."""
         return f"00000n{self.record_type}c a2200000 a 4500"
 
     @property
-    def field_001(self) -> FixedField:
-        """Control number field"""
-        return FixedField(tag="001", data=self.control_number)
+    def field_001(self) -> ControlField:
+        """Control number field."""
+        return ControlField(tag="001", data=self.control_number)
 
     @property
-    def field_003(self) -> FixedField:
-        """Control number identifier field"""
-        return FixedField(tag="003", data="BookOps")
+    def field_003(self) -> ControlField:
+        """Control number identifier field."""
+        return ControlField(tag="003", data="BookOps")
 
     @property
-    def field_008(self) -> FixedField:
-        """MARC 008 field"""
+    def field_008(self) -> ControlField:
+        """MARC 008 field."""
         lang = self.language.name.lower()
         if lang == "other":
             lang = "|||"
-        today = datetime.datetime.strftime(datetime.datetime.today(), "%y%m%d")
+        today = datetime.datetime.strftime(
+            datetime.datetime.now(tz=datetime.UTC), "%y%m%d"
+        )
         if not self.pub_dates:
             pub_date_str = "nuuuuuuuu"
         else:
@@ -240,11 +301,11 @@ class TeacherSetCopy:
             content = "             | ||"
         else:
             content = "           000 0 "
-        return FixedField(tag="008", data=f"{date_str}xxu{content}{lang} d")
+        return ControlField(tag="008", data=f"{date_str}xxu{content}{lang} d")
 
     @property
     def field_091(self) -> DataField:
-        """Local MyLibraryNYC call number field"""
+        """Local MyLibraryNYC call number field."""
         if self.enhanced:
             return DataField(
                 tag="091",
@@ -270,7 +331,7 @@ class TeacherSetCopy:
 
     @property
     def field_245(self) -> DataField:
-        """Title DataField"""
+        """Title DataField."""
         set_title = self.set_title.strip(" .")
         if set_title[:2] in ["A ", "L'"]:
             ind2 = "2"
@@ -293,7 +354,7 @@ class TeacherSetCopy:
 
     @property
     def field_300(self) -> DataField:
-        """Physical description field"""
+        """Physical description field."""
         return DataField(
             tag="300",
             indicators=(" ", " "),
@@ -302,14 +363,14 @@ class TeacherSetCopy:
 
     @property
     def field_500(self) -> DataField:
-        """General contents note field"""
+        """General contents note field."""
         return DataField(
             tag="500", indicators=(" ", " "), subfields=[("a", self.contents_note)]
         )
 
     @property
     def field_520(self) -> list[DataField]:
-        """Summary description note field (REPEATABLE)"""
+        """Summary description note field (REPEATABLE)."""
         notes = []
         for component in self.components:
             if len(component) > 3 and component[3] in [
@@ -331,20 +392,20 @@ class TeacherSetCopy:
 
     @property
     def field_521(self) -> DataField:
-        """Reading level field"""
+        """Reading level field."""
         return DataField(
             tag="521", indicators=("2", " "), subfields=[("a", self.grade_level.value)]
         )
 
     @property
     def field_526(self) -> DataField:
-        """Study program information field"""
+        """Study program information field."""
         subject = self.study_program_info.value.removesuffix(self.language.name).strip()
         return DataField(tag="526", indicators=("8", " "), subfields=[("a", subject)])
 
     @property
     def field_690(self) -> DataField:
-        """Local set type field"""
+        """Local set type field."""
         return DataField(
             tag="690",
             indicators=(" ", "7"),
@@ -353,7 +414,7 @@ class TeacherSetCopy:
 
     @property
     def field_691(self) -> list[DataField]:
-        """Local topic term field (REPEATBLE)"""
+        """Local topic term field (REPEATBLE)."""
         subject_list = []
         if self.local_topic_term:
             for term in self.local_topic_term:
@@ -369,7 +430,7 @@ class TeacherSetCopy:
 
     @property
     def field_695(self) -> list[DataField]:
-        """Local genre term field (REPEATBLE)"""
+        """Local genre term field (REPEATBLE)."""
         subject_list = []
         if self.local_genre_term:
             for term in self.local_genre_term:
@@ -385,7 +446,7 @@ class TeacherSetCopy:
 
     @property
     def field_7xx(self) -> list[DataField]:
-        """Author/title/date of publication/ISBN information field (REPEATBLE)"""
+        """Author/title/date of publication/ISBN information field (REPEATBLE)."""
         return [
             DataField(
                 tag=i["tag"],
@@ -397,7 +458,7 @@ class TeacherSetCopy:
 
     @property
     def field_901(self) -> DataField:
-        """Cataloger's initials field"""
+        """Cataloger's initials field."""
         return DataField(
             tag="901",
             indicators=(" ", " "),
@@ -406,7 +467,7 @@ class TeacherSetCopy:
 
     @property
     def field_909(self) -> DataField:
-        """Local OCLC exclusion note field"""
+        """Local OCLC exclusion note field."""
         return DataField(
             tag="909",
             indicators=(" ", " "),
@@ -415,21 +476,22 @@ class TeacherSetCopy:
 
     @property
     def field_910(self) -> DataField:
-        """Local collection code field"""
+        """Local collection code field."""
         return DataField(tag="910", indicators=(" ", " "), subfields=[("a", "BL")])
 
     @property
     def command_line_field(self) -> DataField:
+        """MARC 949 field controling how the record is imported into Sierra."""
         return DataField(
             tag="949", indicators=(" ", " "), subfields=[("a", "*b2=8;b3=e;bn=ed;")]
         )
 
     @property
     def item_fields(self) -> list[DataField]:
-        """Missing: Funding Source"""
+        """A list of MARC 949 fields for each item to be attached to the bib record."""
         fields = []
         for comp in self.components:
-            for copy in range(0, comp[2]):
+            for copy in range(comp[2]):
                 if len(comp) < 4 or comp[3] == "book" or comp[3] is None:
                     title = comp[0]
                 else:
@@ -454,6 +516,7 @@ class TeacherSetCopy:
 
     @property
     def field_list(self) -> list:
+        """All MARC fields for the set."""
         fields = [
             self.field_001,
             self.field_003,
