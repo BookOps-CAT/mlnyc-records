@@ -82,7 +82,7 @@ def build_records(outfile: str | None = None) -> None:
     outfile = create_outfile()
     data = read_json_files()
     for file_path, set_json in data:
-        control_number = builder.ctrl_number_gen.next_control_number()
+        control_number = builder.ctrl_number_gen.get_next_control_number()
         try:
             teacher_set = builder.build_teacher_set(**set_json)
         except ValidationError as e:

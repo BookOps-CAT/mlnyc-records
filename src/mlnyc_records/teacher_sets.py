@@ -4,8 +4,8 @@ from typing import Any
 
 from mlnyc_records.components import (
     BookSetPart,
+    ControlField,
     DataField,
-    FixedField,
     SpecialFormatSetPart,
     WorldcatSetPart,
 )
@@ -215,18 +215,18 @@ class TeacherSetCopy:
         return f"00000n{self.record_type}c a2200000 a 4500"
 
     @property
-    def field_001(self) -> FixedField:
-        """Control number field"""
-        return FixedField(tag="001", data=self.control_number)
+    def field_001(self) -> ControlField:
+        """Control number field."""
+        return ControlField(tag="001", data=self.control_number)
 
     @property
-    def field_003(self) -> FixedField:
-        """Control number identifier field"""
-        return FixedField(tag="003", data="BookOps")
+    def field_003(self) -> ControlField:
+        """Control number identifier field."""
+        return ControlField(tag="003", data="BookOps")
 
     @property
-    def field_008(self) -> FixedField:
-        """MARC 008 field"""
+    def field_008(self) -> ControlField:
+        """MARC 008 field."""
         lang = self.language.name.lower()
         if lang == "other":
             lang = "|||"
@@ -240,11 +240,11 @@ class TeacherSetCopy:
             content = "             | ||"
         else:
             content = "           000 0 "
-        return FixedField(tag="008", data=f"{date_str}xxu{content}{lang} d")
+        return ControlField(tag="008", data=f"{date_str}xxu{content}{lang} d")
 
     @property
     def field_091(self) -> DataField:
-        """Local MyLibraryNYC call number field"""
+        """Local MyLibraryNYC call number field."""
         if self.enhanced:
             return DataField(
                 tag="091",
@@ -270,7 +270,7 @@ class TeacherSetCopy:
 
     @property
     def field_245(self) -> DataField:
-        """Title DataField"""
+        """Title DataField."""
         set_title = self.set_title.strip(" .")
         if set_title[:2] in ["A ", "L'"]:
             ind2 = "2"
@@ -293,7 +293,7 @@ class TeacherSetCopy:
 
     @property
     def field_300(self) -> DataField:
-        """Physical description field"""
+        """Physical description field."""
         return DataField(
             tag="300",
             indicators=(" ", " "),
@@ -302,14 +302,14 @@ class TeacherSetCopy:
 
     @property
     def field_500(self) -> DataField:
-        """General contents note field"""
+        """General contents note field."""
         return DataField(
             tag="500", indicators=(" ", " "), subfields=[("a", self.contents_note)]
         )
 
     @property
     def field_520(self) -> list[DataField]:
-        """Summary description note field (REPEATABLE)"""
+        """Summary description note field (REPEATABLE)."""
         notes = []
         for component in self.components:
             if len(component) > 3 and component[3] in [
@@ -331,20 +331,20 @@ class TeacherSetCopy:
 
     @property
     def field_521(self) -> DataField:
-        """Reading level field"""
+        """Reading level field."""
         return DataField(
             tag="521", indicators=("2", " "), subfields=[("a", self.grade_level.value)]
         )
 
     @property
     def field_526(self) -> DataField:
-        """Study program information field"""
+        """Study program information field."""
         subject = self.study_program_info.value.removesuffix(self.language.name).strip()
         return DataField(tag="526", indicators=("8", " "), subfields=[("a", subject)])
 
     @property
     def field_690(self) -> DataField:
-        """Local set type field"""
+        """Local set type field."""
         return DataField(
             tag="690",
             indicators=(" ", "7"),
@@ -353,7 +353,7 @@ class TeacherSetCopy:
 
     @property
     def field_691(self) -> list[DataField]:
-        """Local topic term field (REPEATBLE)"""
+        """Local topic term field (REPEATBLE)."""
         subject_list = []
         if self.local_topic_term:
             for term in self.local_topic_term:
@@ -369,7 +369,7 @@ class TeacherSetCopy:
 
     @property
     def field_695(self) -> list[DataField]:
-        """Local genre term field (REPEATBLE)"""
+        """Local genre term field (REPEATBLE)."""
         subject_list = []
         if self.local_genre_term:
             for term in self.local_genre_term:
@@ -385,7 +385,7 @@ class TeacherSetCopy:
 
     @property
     def field_7xx(self) -> list[DataField]:
-        """Author/title/date of publication/ISBN information field (REPEATBLE)"""
+        """Author/title/date of publication/ISBN information field (REPEATBLE)."""
         return [
             DataField(
                 tag=i["tag"],
@@ -397,7 +397,7 @@ class TeacherSetCopy:
 
     @property
     def field_901(self) -> DataField:
-        """Cataloger's initials field"""
+        """Cataloger's initials field."""
         return DataField(
             tag="901",
             indicators=(" ", " "),
@@ -406,7 +406,7 @@ class TeacherSetCopy:
 
     @property
     def field_909(self) -> DataField:
-        """Local OCLC exclusion note field"""
+        """Local OCLC exclusion note field."""
         return DataField(
             tag="909",
             indicators=(" ", " "),
@@ -415,7 +415,7 @@ class TeacherSetCopy:
 
     @property
     def field_910(self) -> DataField:
-        """Local collection code field"""
+        """Local collection code field."""
         return DataField(tag="910", indicators=(" ", " "), subfields=[("a", "BL")])
 
     @property
@@ -426,10 +426,10 @@ class TeacherSetCopy:
 
     @property
     def item_fields(self) -> list[DataField]:
-        """Missing: Funding Source"""
+        """Missing: Funding Source."""
         fields = []
         for comp in self.components:
-            for copy in range(0, comp[2]):
+            for copy in range(comp[2]):
                 if len(comp) < 4 or comp[3] == "book" or comp[3] is None:
                     title = comp[0]
                 else:
