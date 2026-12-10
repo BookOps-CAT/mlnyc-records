@@ -1,3 +1,5 @@
+"""Taxonomy components for MyLibraryNYC records."""
+
 import logging
 from enum import StrEnum
 
@@ -5,6 +7,8 @@ logger = logging.getLogger(__name__)
 
 
 class ComponentFormat(StrEnum):
+    """Format for a component part of a set."""
+
     lprint = "Large print"
     dvd = "DVD"
     book = "book"
@@ -13,6 +17,8 @@ class ComponentFormat(StrEnum):
 
 
 class GradeReadingLevel(StrEnum):
+    """Reading level grade range for the set."""
+
     A = "Pre-K"
     B = "K-2"
     C = "3-5"
@@ -21,6 +27,8 @@ class GradeReadingLevel(StrEnum):
 
 
 class Language(StrEnum):
+    """Primary language for the set."""
+
     ENG = "English"
     SPA = "Spanish"
     CHI = "Chinese"
@@ -29,6 +37,8 @@ class Language(StrEnum):
 
 
 class SetTypeFormat(StrEnum):
+    """Primary format for the set."""
+
     AUDIO = "Audio & Digital Devices"
     CLUB = "Book Club"
     GAME = "Game"
@@ -39,6 +49,8 @@ class SetTypeFormat(StrEnum):
 
 
 class SubjectStudyProgram(StrEnum):
+    """Primary subject for the set (to be used in call number)."""
+
     ART = "Arts & Music"
     ENG = "Engineering"
     ELA = "Language Arts ENG"
@@ -56,6 +68,8 @@ class SubjectStudyProgram(StrEnum):
 
 
 class TaxonomyGenre(StrEnum):
+    """Teacher set genres (repeatable within a record)."""
+
     adventure = "Adventure"
     award_winners = "Award Winners"
     biography = "Biography"
@@ -73,6 +87,8 @@ class TaxonomyGenre(StrEnum):
 
 
 class TaxonomyTopic(StrEnum):
+    """Teacher set topics (repeatable within a record)."""
+
     african_americans = "African Americans"
     ancient_civilization = "Ancient Civilization"
     animals = "Animals"

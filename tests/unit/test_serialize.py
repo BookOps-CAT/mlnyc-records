@@ -33,10 +33,8 @@ class TestTeacherSetBib:
             "=909  \\\\$aOCLC Holdings Exclusion",
             "=910  \\\\$aBL",
             "=949  \\\\$a*b2=8;b3=e;bn=ed;",
-            "=949  \\\\$h10$i[BARCODE]-Fake book 1$nFake book "
-            "1$leduls$om$t252$u-$vLOGDOE/mlnyc-bot",
-            "=949  \\\\$h10$i[BARCODE]-Fake book 1$nFake book "
-            "1$leduls$om$t252$u-$vLOGDOE/mlnyc-bot",
+            "=949  \\\\$h10$i[BARCODE]-Fake book 1$nFake book 1$leduls$om$t252$u-$vLOGDOE/mlnyc-bot",
+            "=949  \\\\$h10$i[BARCODE]-Fake book 1$nFake book 1$leduls$om$t252$u-$vLOGDOE/mlnyc-bot",
         ]
 
     @pytest.mark.parametrize(
@@ -95,10 +93,8 @@ class TestTeacherSetBib:
             "=909  \\\\$aOCLC Holdings Exclusion",
             "=910  \\\\$aBL",
             "=949  \\\\$a*b2=8;b3=e;bn=ed;",
-            "=949  \\\\$h10$i[BARCODE]-Fake book 1$nFake book "
-            "1$leduls$om$t252$u-$vLOGDOE/mlnyc-bot",
-            "=949  \\\\$h10$i[BARCODE]-Fake book 1$nFake book "
-            "1$leduls$om$t252$u-$vLOGDOE/mlnyc-bot",
+            "=949  \\\\$h10$i[BARCODE]-Fake book 1$nFake book 1$leduls$om$t252$u-$vLOGDOE/mlnyc-bot",
+            "=949  \\\\$h10$i[BARCODE]-Fake book 1$nFake book 1$leduls$om$t252$u-$vLOGDOE/mlnyc-bot",
         ]
 
     def test_teacher_set_enhanced(self, stub_bib_data):
@@ -129,10 +125,8 @@ class TestTeacherSetBib:
             "=909  \\\\$aOCLC Holdings Exclusion",
             "=910  \\\\$aBL",
             "=949  \\\\$a*b2=8;b3=e;bn=ed;",
-            "=949  \\\\$h10$i[BARCODE]-Fake book 1$nFake book "
-            "1$leduls$om$t252$u-$vLOGDOE/mlnyc-bot",
-            "=949  \\\\$h10$i[BARCODE]-Fake book 1$nFake book "
-            "1$leduls$om$t252$u-$vLOGDOE/mlnyc-bot",
+            "=949  \\\\$h10$i[BARCODE]-Fake book 1$nFake book 1$leduls$om$t252$u-$vLOGDOE/mlnyc-bot",
+            "=949  \\\\$h10$i[BARCODE]-Fake book 1$nFake book 1$leduls$om$t252$u-$vLOGDOE/mlnyc-bot",
         ]
 
     @pytest.mark.parametrize(
@@ -182,10 +176,8 @@ class TestTeacherSetBib:
             "=909  \\\\$aOCLC Holdings Exclusion",
             "=910  \\\\$aBL",
             "=949  \\\\$a*b2=8;b3=e;bn=ed;",
-            "=949  \\\\$h10$i[BARCODE]-Fake book 1$nFake book "
-            "1$leduls$om$t252$u-$vLOGDOE/mlnyc-bot",
-            "=949  \\\\$h10$i[BARCODE]-Fake book 1$nFake book "
-            "1$leduls$om$t252$u-$vLOGDOE/mlnyc-bot",
+            "=949  \\\\$h10$i[BARCODE]-Fake book 1$nFake book 1$leduls$om$t252$u-$vLOGDOE/mlnyc-bot",
+            "=949  \\\\$h10$i[BARCODE]-Fake book 1$nFake book 1$leduls$om$t252$u-$vLOGDOE/mlnyc-bot",
         ]
 
     def test_teacher_set_bib_520_variants(self, stub_bib_data):
