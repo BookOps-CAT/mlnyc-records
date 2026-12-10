@@ -20,12 +20,16 @@ def mock_file_handling(monkeypatch, mocker) -> None:
     def null_return(*args, **kwargs) -> bool:
         pass
 
+    def mock_outfile_exists(*args, **kwargs) -> bool:
+        return not str(args[0]).endswith("_02.mrc")
+
     mock_read = mocker.mock_open(read_data=data)
     mock_write = mocker.mock_open()
     mocker.patch("mlnyc_records.commands.open", mock_read)
     mocker.patch("mlnyc_records.build.open", mock_write)
     monkeypatch.setattr(Path, "iterdir", mock_iterdir)
     monkeypatch.setattr(Path, "is_file", mock_is_file)
+    monkeypatch.setattr(Path, "exists", mock_outfile_exists)
     monkeypatch.setattr("shutil.move", null_return)
 
 
@@ -33,6 +37,7 @@ def mock_file_handling(monkeypatch, mocker) -> None:
 def cli_runner(
     monkeypatch, mock_session, mock_control_number_file, mock_file_handling
 ) -> CliRunner:
+
     runner = CliRunner()
     monkeypatch.setattr("logging.config.dictConfig", lambda *args, **kwargs: None)
     return runner
@@ -75,7 +80,7 @@ class TestCLI:
     def test_mlnyc_records_build(self, cli_runner, caplog):
         result = cli_runner.invoke(cli=mlnyc_records, args=["build"])
         assert result.exit_code == 0
-        assert [i.msg for i in caplog.records] == [
+        assert caplog.messages == [
             "Next control number is nn-mlnyc-0000003.",
             "Building teacher set from new data: 'Foo: Bar'.",
             "(nn-mlnyc-0000003) Created 5 valid copy/copies of set.",
