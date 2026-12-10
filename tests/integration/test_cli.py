@@ -83,6 +83,7 @@ class TestCLI:
         assert caplog.messages == [
             "Next control number is nn-mlnyc-0000003.",
             "Building teacher set from new data: 'Foo: Bar'.",
+            "Full bib record for `ocn123456789` missing description or title match. Checking next record if present.",
             "(nn-mlnyc-0000003) Created 5 valid copy/copies of set.",
             "(nn-mlnyc-0000003) Writing records to file for set.",
         ]
@@ -101,6 +102,7 @@ class TestCLI:
             "Building teacher set from new data: 'Foo: Bar'.",
             "ISBN/UPC `9781338801910`: searching brief bib records.",
             "OCLC number `ocn123456789`: retrieving full bib record.",
+            "Full bib record for `ocn123456789` missing description or title match. Checking next record if present.",
             "(nn-mlnyc-0000003) Creating 5 copy/copies of set.",
             "(nn-mlnyc-0000003) Created 5 valid copy/copies of set.",
             "(nn-mlnyc-0000003) Writing records to file for set.",

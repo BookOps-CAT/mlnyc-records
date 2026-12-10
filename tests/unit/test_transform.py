@@ -45,7 +45,7 @@ class TestWorldcatResponses:
 
     def test_full_bib_response(self, stub_bib):
         full_bib_response = FullWorldCatResponse(
-            isbn="9781234567897", wc_response=stub_bib
+            isbn="9781234567897", wc_response=stub_bib, format="book"
         )
         assert full_bib_response.author_data.format_field() == "Bar, Foo 1980-"
         assert full_bib_response.author_name == "Bar, Foo"
@@ -53,21 +53,24 @@ class TestWorldcatResponses:
         assert full_bib_response.description == "Fake description of book."
         assert full_bib_response.pub_date == "2000"
         assert full_bib_response.title == "Fake book 1"
-        assert list(full_bib_response.to_dict().keys()) == [
-            "author_name",
-            "author_dates",
-            "description",
-            "pub_date",
-            "title",
-            "isbn",
-        ]
+        assert sorted(full_bib_response.to_dict().keys()) == sorted(
+            [
+                "author_name",
+                "author_dates",
+                "description",
+                "pub_date",
+                "title",
+                "isbn",
+                "format",
+            ]
+        )
 
     def test_full_bib_response_title_part(self, stub_bib):
         stub_bib["245"].add_subfield(code="p", value="Book 2")
         stub_bib["264"].delete_subfield("c")
         stub_bib["264"].add_subfield(code="c", value="2000-2001")
         full_bib_response = FullWorldCatResponse(
-            isbn="9781234567897", wc_response=stub_bib
+            isbn="9781234567897", wc_response=stub_bib, format="book"
         )
         assert full_bib_response.pub_date == "2000-2001"
         assert full_bib_response.title == "Fake book 1. Book 2"
@@ -75,7 +78,7 @@ class TestWorldcatResponses:
     def test_full_bib_response_missing_data(self, stub_bib):
         stub_bib.remove_fields("100", "264", "520", "651", "655")
         full_bib_response = FullWorldCatResponse(
-            isbn="ocn123456789", wc_response=stub_bib
+            isbn="ocn123456789", wc_response=stub_bib, format="book"
         )
         assert full_bib_response.author_data is None
         assert full_bib_response.author_name is None
@@ -90,21 +93,24 @@ class TestWorldcatManager:
         caplog.set_level("DEBUG")
         with WorldcatManager() as worldcat_manager:
             worldcat_response = worldcat_manager.get_worldcat_data_for_part(
-                isbn="9781234567897", index="sn", format=""
+                isbn="9781234567897", format=""
             )
         assert worldcat_response["author_name"] == "Bar, Foo"
         assert worldcat_response["author_dates"] == "1980-"
         assert worldcat_response["description"] == "Fake description of book."
         assert worldcat_response["pub_date"] == "2000"
         assert worldcat_response["title"] == "Fake book 1"
-        assert list(worldcat_response.keys()) == [
-            "author_name",
-            "author_dates",
-            "description",
-            "pub_date",
-            "title",
-            "isbn",
-        ]
+        assert sorted(worldcat_response.keys()) == sorted(
+            [
+                "author_name",
+                "author_dates",
+                "description",
+                "pub_date",
+                "title",
+                "isbn",
+                "format",
+            ]
+        )
         assert [i.msg for i in caplog.records] == [
             "ISBN/UPC `9781234567897`: searching brief bib records.",
             "OCLC number `ocn123456789`: retrieving full bib record.",
@@ -117,12 +123,12 @@ class TestWorldcatManager:
         caplog.set_level("DEBUG")
         with WorldcatManager() as worldcat_manager:
             worldcat_response = worldcat_manager.get_worldcat_data_for_part(
-                isbn="9781234567897", index="sn", format=format
+                isbn="9781234567897", format=format
             )
-        assert worldcat_response["author_name"] is None
-        assert worldcat_response["author_dates"] is None
-        assert worldcat_response["description"] == ""
-        assert worldcat_response["pub_date"] is None
+        assert "author_name" not in worldcat_response
+        assert "author_dates" not in worldcat_response
+        assert "description" not in worldcat_response
+        assert "pub_date" not in worldcat_response
         assert worldcat_response["title"] is None
         assert (
             caplog.records[-1].msg
@@ -136,12 +142,12 @@ class TestWorldcatManager:
         caplog.set_level("DEBUG")
         with WorldcatManager() as worldcat_manager:
             worldcat_response = worldcat_manager.get_worldcat_data_for_part(
-                isbn="9781234567897", index="sn", format=format, title="Foo"
+                isbn="9781234567897", format=format, title="Foo"
             )
-        assert worldcat_response["author_name"] is None
-        assert worldcat_response["author_dates"] is None
-        assert worldcat_response["description"] == ""
-        assert worldcat_response["pub_date"] is None
+        assert "author_name" not in worldcat_response
+        assert "author_dates" not in worldcat_response
+        assert "description" not in worldcat_response
+        assert "pub_date" not in worldcat_response
         assert worldcat_response["title"] == "Foo"
         assert (
             caplog.records[-1].msg
@@ -163,25 +169,28 @@ class TestWorldcatManager:
         caplog.set_level("DEBUG")
         with WorldcatManager() as worldcat_manager:
             worldcat_response = worldcat_manager.get_worldcat_data_for_part(
-                isbn="9781234567890", index="sn", title="Foo", format=format
+                isbn="9781234567890", title="Foo", format=format
             )
         assert worldcat_response["author_name"] == "Bar, Foo"
         assert worldcat_response["author_dates"] == "1980-"
         assert worldcat_response["description"] == ""
         assert worldcat_response["pub_date"] == "2000"
         assert worldcat_response["title"] == "Fake book 1"
-        assert list(worldcat_response.keys()) == [
-            "author_name",
-            "author_dates",
-            "description",
-            "pub_date",
-            "title",
-            "isbn",
-        ]
+        assert sorted(worldcat_response.keys()) == sorted(
+            [
+                "author_name",
+                "author_dates",
+                "description",
+                "pub_date",
+                "title",
+                "isbn",
+                "format",
+            ]
+        )
         assert [i.msg for i in caplog.records] == [
             "ISBN/UPC `9781234567890`: searching brief bib records.",
             f"0 records found for `sn:9781234567890{index}`.",
             "Title `Foo`: searching brief bib records.",
             "OCLC number `ocn123456789`: retrieving full bib record.",
-            "Full bib record for `ocn123456789` missing description. Checking next record if present.",
+            "Full bib record for `ocn123456789` missing description or title match. Checking next record if present.",
         ]

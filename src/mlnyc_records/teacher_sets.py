@@ -105,11 +105,9 @@ class SetData:
         with WorldcatManager() as manager:
             for item in self.items:
                 worldcat_part = manager.get_worldcat_data_for_part(
-                    isbn=item.isbn, index="sn", format=item.format, title=item.title
+                    isbn=item.isbn, format=item.format, title=item.title
                 )
-                worldcat_part.update(
-                    {"isbn": item.isbn, "format": item.format, "copies": item.copies}
-                )
+                worldcat_part["copies"] = item.copies
                 items.append(worldcat_part)
         return items
 
@@ -172,7 +170,7 @@ class TeacherSet:
                     author=worldcat_part.get("author_name"),
                     author_dates=worldcat_part.get("author_dates"),
                     pub_date=worldcat_part.get("pub_date"),
-                    description=worldcat_part["description"],
+                    description=worldcat_part.get("description", ""),
                     copies=worldcat_part["copies"],
                     format=ComponentFormat[worldcat_part["format"]],
                 )
