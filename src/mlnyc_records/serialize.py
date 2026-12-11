@@ -2,7 +2,7 @@
 
 import logging
 
-from pymarc import Field, Indicators, Record, Subfield
+from pymarc import Field, Indicators, Leader, Record, Subfield
 
 logger = logging.getLogger(__name__)
 
@@ -45,7 +45,7 @@ class TeacherSetBib:
     def to_bib(self) -> Record:
         """Create a pymarc Record from the TeacherSetBib object."""
         bib = Record()
-        bib.leader = self.leader
+        bib.leader = Leader(self.leader)
         for field in self.fields:
             bib.add_ordered_field(field)
         return bib

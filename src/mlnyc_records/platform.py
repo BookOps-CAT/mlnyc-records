@@ -22,7 +22,7 @@ class PlatformManager:
             client_secret=os.environ["NYPL_PLATFORM_SECRET"],
             oauth_server=os.environ["NYPL_PLATFORM_OAUTH"],
         )
-        self.session: PlatformSession | None = None
+        self.session: PlatformSession
 
     def __enter__(self) -> Self:
         """Open PlatformManager as a context manager."""

@@ -12,7 +12,7 @@ class BookSetPart:
     def __init__(
         self,
         copies: int,
-        isbn: str | int,
+        isbn: str,
         format: str | None = None,
         title: str | None = None,
     ) -> None:
@@ -28,12 +28,12 @@ class BookSetPart:
         return self._isbn
 
     @isbn.setter
-    def isbn(self, value: str | int) -> str:
+    def isbn(self, value: str | int) -> None:
         self._isbn = self.norm_isbn(value)
 
     def norm_isbn(self, isbn: str | int) -> str:
         """Normalize ISBN removing hyphens and adding leading zeros to ISBN 10s."""
-        norm_isbn = isbn.strip(".").replace("-", "").replace(" ", "")
+        norm_isbn = str(isbn).strip(".").replace("-", "").replace(" ", "")
         if len(norm_isbn) == 9:
             norm_isbn = f"0{norm_isbn}"
         if not self.is_valid_upc(norm_isbn) and not self.is_valid_isbn(norm_isbn):

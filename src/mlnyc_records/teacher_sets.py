@@ -32,14 +32,14 @@ class SetData:
         self,
         copies_of_set: int,
         grade_level: str,
-        items: list[dict[str, str]],
+        items: list[dict[str, Any]],
         language: str,
         set_title: str,
         set_type: str,
         subject: str,
         local_genre_term: list[str] | None = None,
         local_topic_term: list[str] | None = None,
-        special_formats: list[dict[str, str]] | None = None,
+        special_formats: list[dict[str, Any]] | None = None,
     ) -> None:
         """Initialize a SetData instance.
 
@@ -159,7 +159,7 @@ class TeacherSet:
         return f"Set consists of {''.join(part_list).rstrip(', ')}."
 
     @property
-    def parts(self) -> list[WorldcatSetPart]:
+    def parts(self) -> list[WorldcatSetPart | SpecialFormatSetPart]:
         """Component parts of teacher set."""
         parts = []
         for worldcat_part in self.worldcat_parts:
@@ -208,8 +208,9 @@ class TeacherSetCopy:
     def __init__(
         self,
         added_entries: list[dict[str, Any]],
-        components: list[tuple[str, str]],
+        components: list[tuple[str, str, int]],
         contents_note: str,
+        control_number: str,
         copies_of_set: int,
         copy_number: int,
         grade_level: GradeReadingLevel,
@@ -221,7 +222,6 @@ class TeacherSetCopy:
         study_program_info: SubjectStudyProgram,
         set_title: str,
         set_type: SetTypeFormat,
-        control_number: str | None = None,
         enhanced: str | None = None,
         local_genre_term: list[str] | None = None,
         local_topic_term: list[str] | None = None,
@@ -232,6 +232,7 @@ class TeacherSetCopy:
             added_entries: a list of dictionaries representing added entries for the set
             components: a list of tuples representing component parts of set
             contents_note: a string listing components of the set
+            control_number: the control number used by all copies of the set
             copies_of_set: total number of copies of the set
             copy_number: the copy number for this instance of the set
             grade_level: grade level range for the set as a GradeReadingLevel enum
@@ -243,7 +244,6 @@ class TeacherSetCopy:
             set_title: the title for the set as a string
             set_type: the type of set as a SetTypeFormat enum
             study_program_info: primary subject/study program info for the set
-            control_number: the control number used by all copies of the set
             enhanced: string noting whether or not the set contains special formats
             local_genre_term: an optional list of genres for the set
             local_topic_term: an optional list of topics for the set
@@ -373,16 +373,11 @@ class TeacherSetCopy:
         """Summary description note field (REPEATABLE)."""
         notes = []
         for component in self.components:
-            if len(component) > 3 and component[3] in [
-                "Large print",
-                "Playaway audiobook",
-            ]:
-                material = f"{component[0]} [{component[3]}]"
-            else:
-                material = component[0]
             if not component[1]:
-                material = f"{material}."
-            subfields = [("3", material)]
+                title = f"{component[0]}."
+            else:
+                title = component[0]
+            subfields = [("3", title)]
             if component[1]:
                 subfields.append(("a", f"{component[1]}."))
             notes.append(
@@ -491,12 +486,9 @@ class TeacherSetCopy:
         """A list of MARC 949 fields for each item to be attached to the bib record."""
         fields = []
         for comp in self.components:
-            for copy in range(comp[2]):
-                if len(comp) < 4 or comp[3] == "book" or comp[3] is None:
-                    title = comp[0]
-                else:
-                    title = f"{comp[0]} [{comp[3]}]"
-                fields.append(
+            title = comp[0]
+            fields.extend(
+                [
                     DataField(
                         tag="949",
                         indicators=(" ", " "),
@@ -511,7 +503,9 @@ class TeacherSetCopy:
                             ("v", "LOGDOE/mlnyc-bot"),
                         ],
                     )
-                )
+                    for _ in range(comp[2])
+                ]
+            )
         return fields
 
     @property
