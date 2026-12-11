@@ -210,6 +210,7 @@ class TeacherSetCopy:
         added_entries: list[dict[str, Any]],
         components: list[tuple[str, str]],
         contents_note: str,
+        control_number: str,
         copies_of_set: int,
         copy_number: int,
         grade_level: GradeReadingLevel,
@@ -221,7 +222,6 @@ class TeacherSetCopy:
         study_program_info: SubjectStudyProgram,
         set_title: str,
         set_type: SetTypeFormat,
-        control_number: str | None = None,
         enhanced: str | None = None,
         local_genre_term: list[str] | None = None,
         local_topic_term: list[str] | None = None,
@@ -232,6 +232,7 @@ class TeacherSetCopy:
             added_entries: a list of dictionaries representing added entries for the set
             components: a list of tuples representing component parts of set
             contents_note: a string listing components of the set
+            control_number: the control number used by all copies of the set
             copies_of_set: total number of copies of the set
             copy_number: the copy number for this instance of the set
             grade_level: grade level range for the set as a GradeReadingLevel enum
@@ -243,7 +244,6 @@ class TeacherSetCopy:
             set_title: the title for the set as a string
             set_type: the type of set as a SetTypeFormat enum
             study_program_info: primary subject/study program info for the set
-            control_number: the control number used by all copies of the set
             enhanced: string noting whether or not the set contains special formats
             local_genre_term: an optional list of genres for the set
             local_topic_term: an optional list of topics for the set
