@@ -62,7 +62,7 @@ def stub_teacher_set(mock_worldcat_response, set_test_data) -> TeacherSet:
 
 
 @pytest.fixture
-def stub_bib_data() -> dict:
+def stub_bib_data() -> dict[str, Any]:
     return {
         "added_entries": [
             {
@@ -194,15 +194,17 @@ def mock_worldcat_response() -> list[dict[str, Any]]:
 
 
 class MockHTTPResponse:
-    def __init__(self, _json: dict | None = None, _content: bytes | None = None):
+    def __init__(
+        self, _json: dict | None = None, _content: bytes | None = None
+    ) -> None:
         self._json = _json
         self._content = _content
 
     @property
-    def content(self):
+    def content(self) -> bytes | None:
         return self._content
 
-    def json(self):
+    def json(self) -> dict | None:
         return self._json
 
 
@@ -211,7 +213,7 @@ def mock_session(monkeypatch, stub_bib, mock_creds) -> None:
     def get_worldcat_bib(*args, **kwargs):
         return MockHTTPResponse(_content=stub_bib.as_marc())
 
-    def get_worldcat_brief_bib(*args, **kwargs):
+    def get_worldcat_brief_bib(*args, **kwargs) -> MockHTTPResponse:
         return MockHTTPResponse(
             _json={
                 "briefRecords": [
@@ -226,7 +228,7 @@ def mock_session(monkeypatch, stub_bib, mock_creds) -> None:
     def fake_token(*args, **kwargs) -> None:
         pass
 
-    def search_platform_bibs(*args, **kwargs):
+    def search_platform_bibs(*args, **kwargs) -> MockHTTPResponse:
         ctrl_num = args[1]
         if ctrl_num in ["nn-mlnyc-0000001", "nn-mlnyc-0000002"]:
             return MockHTTPResponse({"data": [{"id": "1"}]})
@@ -243,7 +245,7 @@ def mock_session(monkeypatch, stub_bib, mock_creds) -> None:
 
 @pytest.fixture
 def mock_session_no_records(monkeypatch, mock_session) -> None:
-    def get_worldcat_brief_bib(*args, **kwargs):
+    def get_worldcat_brief_bib(*args, **kwargs) -> MockHTTPResponse:
         return MockHTTPResponse(_json={"briefRecords": []})
 
     monkeypatch.setattr(MetadataSession, "brief_bibs_search", get_worldcat_brief_bib)
@@ -251,8 +253,8 @@ def mock_session_no_records(monkeypatch, mock_session) -> None:
 
 @pytest.fixture
 def mock_session_title_search(monkeypatch, mock_session, stub_bib) -> None:
-    def get_worldcat_brief_bib(*args, **kwargs):
-        query = kwargs.get("q")
+    def get_worldcat_brief_bib(*args, **kwargs) -> MockHTTPResponse:
+        query = kwargs.get("q", "")
         if "ti:" not in query:
             return MockHTTPResponse(_json={"briefRecords": []})
         return MockHTTPResponse(
@@ -266,7 +268,7 @@ def mock_session_title_search(monkeypatch, mock_session, stub_bib) -> None:
             }
         )
 
-    def get_worldcat_bib_no_description(*args, **kwargs):
+    def get_worldcat_bib_no_description(*args, **kwargs) -> MockHTTPResponse:
         bib = stub_bib
         bib.remove_fields("520")
         return MockHTTPResponse(_content=bib.as_marc())
@@ -283,7 +285,7 @@ def mock_control_number_file(monkeypatch, mock_now) -> None:
     def fake_read_text(*args, **kwargs) -> str:
         return '{"used_numbers": [1]}'
 
-    def fake_path_exists(*args, **kwargs) -> str:
+    def fake_path_exists(*args, **kwargs) -> bool:
         return True
 
     monkeypatch.setattr(Path, "exists", fake_path_exists)
