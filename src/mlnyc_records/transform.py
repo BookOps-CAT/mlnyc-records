@@ -45,7 +45,7 @@ class BriefBibResponse:
 class FullWorldCatResponse:
     """Full MARC record response by WorldCat Metadata API."""
 
-    def __init__(self, format: str, isbn: str, wc_response: Record) -> None:
+    def __init__(self, format: str | None, isbn: str, wc_response: Record) -> None:
         """Initialize a FullWorldCatResponse with an ISBN and pymarc Record object."""
         self.format = format
         self.isbn = isbn
@@ -98,7 +98,7 @@ class FullWorldCatResponse:
     def title(self) -> str:
         """Title of work with with $p."""
         title_field = self.record["245"]
-        title = self.record.title
+        title = title_field["a"] + title_field.get("b", "")
         title_part = title_field.get("p")
         if title_part:
             title += f" {title_part}"
@@ -127,7 +127,7 @@ class WorldcatManager:
             secret=os.environ["WORLDCAT_SECRET"],
             scopes="WorldCatMetadataAPI",
         )
-        self.session = None
+        self.session: MetadataSession
 
     def __enter__(self) -> Self:
         """Open WorldcatManager as a context manager."""
@@ -151,7 +151,7 @@ class WorldcatManager:
         return title
 
     def search_brief_bibs(
-        self, format: str, isbn: str, title: str | None = None
+        self, format: str | None, isbn: str, title: str | None = None
     ) -> list[dict[str, Any]]:
         """Search Worldcat based on a unique identifier, format, and title."""
         logger.debug(f"ISBN/UPC `{isbn}`: searching brief bib records.")
@@ -195,7 +195,7 @@ class WorldcatManager:
             )
             return {"title": title, "format": format, "isbn": isbn}
         parsed_title = self._parse_title(title)
-        first_rec = None
+        skipped_recs = []
         for oclc in oclc_numbers:
             logger.debug(f"OCLC number `{oclc}`: retrieving full bib record.")
             full_bib = self.session.bib_get(oclc, responseFormat="application/marc")
@@ -210,8 +210,8 @@ class WorldcatManager:
                     f"Full bib record for `{oclc}` missing description "
                     f"or title match. Checking next record if present."
                 )
-                first_rec = full_rec
+                skipped_recs.append(full_rec)
                 continue
             else:
                 return full_rec.to_dict()
-        return first_rec.to_dict()
+        return skipped_recs[0].to_dict()
