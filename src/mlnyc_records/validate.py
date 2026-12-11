@@ -51,14 +51,13 @@ class WorldcatSetPartModel(BaseModel):
         subfields.append(("x", self.isbn))
         return {"tag": tag, "ind1": ind1, "ind2": "2", "subfields": subfields}
 
-    def summary_component(self) -> tuple[str, str]:
+    def summary_component(self) -> tuple[str, str, int]:
         """Output components to a tuple of strings for model serialization."""
-        return (
-            self.title.strip("."),
-            self.description.strip("."),
-            self.copies,
-            self.format,
-        )
+        if self.format in ["Large print", "Playaway audiobook"]:
+            title = f"{self.title.strip('.')} [{self.format}]"
+        else:
+            title = f"{self.title.strip('.')}"
+        return (title, self.description.strip("."), self.copies)
 
 
 class SpecialFormatSetPartModel(BaseModel):
@@ -72,7 +71,7 @@ class SpecialFormatSetPartModel(BaseModel):
         """Empty dict to exclude special format component from list of added entries."""
         return {}
 
-    def summary_component(self) -> tuple[str, str]:
+    def summary_component(self) -> tuple[str, str, int]:
         """Output components to a tuple of strings for model serialization."""
         return (self.title.strip("."), self.description.strip("."), self.copies)
 
@@ -102,9 +101,7 @@ class TeacherSetModel(BaseModel):
         """Output Teacher Set data to a dictionary."""
         return {
             "added_entries": [i.entry_dict() for i in self.parts if i.entry_dict()],
-            "components": [
-                i.summary_component() for i in self.parts if i.summary_component()
-            ],
+            "components": [i.summary_component() for i in self.parts],
             "contents_note": self.contents_note,
             "copies_of_set": self.copies_of_set,
             "grade_level": self.grade_level,

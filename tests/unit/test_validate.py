@@ -47,9 +47,9 @@ class TestTeacherSetModel:
         entry_dicts = [i.entry_dict() for i in valid_set.parts]
         assert len(valid_set.parts) == 3
         assert summary_components == [
-            ("Fake book 1", "Fake description of book", 2, "book"),
-            ("Fake book 2", "", 2, "Playaway audiobook"),
-            ("Fake book 3!", "Another book", 1, "Large print"),
+            ("Fake book 1", "Fake description of book", 2),
+            ("Fake book 2 [Playaway audiobook]", "", 2),
+            ("Fake book 3! [Large print]", "Another book", 1),
         ]
         assert entry_dicts == [
             {

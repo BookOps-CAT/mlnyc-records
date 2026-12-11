@@ -182,7 +182,7 @@ class TestTeacherSetBib:
 
     def test_teacher_set_bib_520_variants(self, stub_bib_data):
         set_data = copy.deepcopy(stub_bib_data)
-        set_data["components"] = [("Book 1", "A large print book", 1, "Large print")]
+        set_data["components"] = [("Book 1 [Large print]", "A large print book", 1)]
         set_data["added_entries"] = [
             {
                 "tag": "700",
