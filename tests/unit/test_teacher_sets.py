@@ -10,7 +10,7 @@ from mlnyc_records.taxonomy import (
     TaxonomyGenre,
     TaxonomyTopic,
 )
-from mlnyc_records.teacher_sets import SetData, TeacherSet
+from mlnyc_records.teacher_sets import SetData, TeacherSet, WorldcatSetPart
 
 
 class TestSetData:
@@ -95,6 +95,7 @@ class TestTeacherSet:
             set_data=set_data, worldcat_parts=mock_worldcat_response
         )
         assert len(teacher_set.parts) == 2
+        assert isinstance(teacher_set.parts[0], WorldcatSetPart)
         assert teacher_set.parts[0].author == "Bar, Foo"
         assert teacher_set.parts[0].author_dates == "1980-"
         assert teacher_set.parts[0].description == "Fake description of book."

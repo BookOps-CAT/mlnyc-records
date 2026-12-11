@@ -12,15 +12,15 @@ class BookSetPart:
     def __init__(
         self,
         copies: int,
-        isbn: str | int,
+        isbn: str,
         format: str | None = None,
         title: str | None = None,
     ) -> None:
         """Initialize BookSetPart instance."""
-        self.copies: int = copies
-        self.isbn: str = self.norm_isbn(isbn)
-        self.format: str | None = format
-        self.title: str | None = title
+        self.copies = copies
+        self.isbn = self.norm_isbn(isbn)
+        self.format = format
+        self.title = title
 
     @property
     def isbn(self) -> str:

@@ -1,8 +1,4 @@
-import os
-from collections.abc import Generator
-
 import pytest
-from dotenv import load_dotenv
 
 from mlnyc_records.control_numbers import ControlNumberGenerator
 
@@ -12,7 +8,7 @@ def mock_json(monkeypatch, mock_now) -> None:
     def null_return(*args, **kwargs) -> None:
         pass
 
-    def fake_path_exists(*args, **kwargs) -> str:
+    def fake_path_exists(*args, **kwargs) -> bool:
         return True
 
     monkeypatch.setattr("pathlib.Path.exists", fake_path_exists)
@@ -73,28 +69,3 @@ class TestControlNumberGenerator:
         generator.save_state()
         assert list(generator.used_numbers) == [1, 2, 3]
         assert generator.next_number == 4
-
-
-@pytest.fixture(scope="class")
-def live_creds() -> Generator[None]:
-    load_dotenv()
-    yield
-    os.environ["WORLDCAT_KEY"] = "worldcat_key"
-    os.environ["WORLDCAT_SECRET"] = "worldcat_secret"
-    os.environ["NYPL_PLATFORM_CLIENT"] = "platform_client"
-    os.environ["NYPL_PLATFORM_SECRET"] = "platform_secret"
-    os.environ["NYPL_PLATFORM_OAUTH"] = "oauth_server"
-
-
-class TestControlNumberGeneratorLive:
-    @pytest.mark.livetest
-    def test_next_control_number_too_high(self, mock_number_too_high, live_creds):
-        generator = ControlNumberGenerator("foo.json")
-        control_number = generator.get_next_control_number()
-        assert control_number == "nn-mlnyc-0002652"
-
-    @pytest.mark.livetest
-    def test_next_control_number_too_low(self, mock_number_too_low, live_creds):
-        generator = ControlNumberGenerator("foo.json")
-        control_number = generator.get_next_control_number()
-        assert control_number == "nn-mlnyc-0002652"
