@@ -15,9 +15,9 @@ from mlnyc_records.build import TeacherSetBuilder
 logger = logging.getLogger(__name__)
 
 
-def read_json_files(path: str | None = "data/json") -> list[(Path, dict[str, Any])]:
+def read_json_files() -> list[tuple[Path, dict[str, Any]]]:
     """Create list of MLN json files and parse file data."""
-    dir_path = Path(path)
+    dir_path = Path("data/json")
     file_list = [i for i in dir_path.iterdir() if i.is_file()]
     files = []
     for file_path in file_list:
@@ -58,7 +58,7 @@ def read_json_files(path: str | None = "data/json") -> list[(Path, dict[str, Any
     return files
 
 
-def create_outfile() -> str:
+def create_outfile() -> Path:
     """Create .mrc file where files will be written."""
     today_str = datetime.datetime.strftime(datetime.date.today(), "%y%m%d")
     n = 1
@@ -69,7 +69,7 @@ def create_outfile() -> str:
         n += 1
 
 
-def build_records(outfile: str | None = None) -> None:
+def build_records() -> None:
     """Build records from MLN json files.
 
     This is the primary command for the MLN record builder CLI.
@@ -78,7 +78,7 @@ def build_records(outfile: str | None = None) -> None:
     directory if successful. Records that do not validate are left in the /data/json
     directory.
     """
-    builder = TeacherSetBuilder()
+    builder = TeacherSetBuilder("data/control_number_state.json")
     outfile = create_outfile()
     data = read_json_files()
     for file_path, set_json in data:

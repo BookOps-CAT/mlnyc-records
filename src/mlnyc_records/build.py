@@ -2,6 +2,7 @@
 
 import copy
 import logging
+from pathlib import Path
 from typing import Any
 
 from mlnyc_records.control_numbers import ControlNumberGenerator
@@ -15,7 +16,7 @@ logger = logging.getLogger(__name__)
 class TeacherSetBuilder:
     """Teacher Set record builder."""
 
-    def __init__(self, file: str | None = "data/control_number_state.json") -> None:
+    def __init__(self, file: str) -> None:
         """Initialize TeacherSetBuilder instance."""
         self.ctrl_number_gen = ControlNumberGenerator(file)
 
@@ -89,7 +90,7 @@ class TeacherSetBuilder:
         )
         return valid
 
-    def write_marc_to_file(self, out_file: str, set_bibs: list[TeacherSetBib]) -> None:
+    def write_marc_to_file(self, out_file: Path, set_bibs: list[TeacherSetBib]) -> None:
         """Write newly created MARC records to a file."""
         logger.info(f"({set_bibs[0].control_number}) Writing records to file for set.")
         with open(out_file, "ab") as fh:
