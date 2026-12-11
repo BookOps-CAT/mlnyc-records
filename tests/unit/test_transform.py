@@ -47,6 +47,7 @@ class TestWorldcatResponses:
         full_bib_response = FullWorldCatResponse(
             isbn="9781234567897", wc_response=stub_bib, format="book"
         )
+        assert full_bib_response.author_data is not None
         assert full_bib_response.author_data.format_field() == "Bar, Foo 1980-"
         assert full_bib_response.author_name == "Bar, Foo"
         assert full_bib_response.author_dates == "1980-"

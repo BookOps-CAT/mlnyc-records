@@ -5,7 +5,7 @@ from mlnyc_records.validate import TeacherSetModel
 
 
 @pytest.fixture
-def stub_set_data(set_test_data) -> TeacherSet:
+def stub_set_data(set_test_data) -> SetData:
     return SetData(**set_test_data)
 
 
@@ -43,55 +43,46 @@ class TestTeacherSetModel:
             ],
         )
         valid_set = TeacherSetModel.model_validate(teacher_set, from_attributes=True)
+        summary_components = [i.summary_component() for i in valid_set.parts]
+        entry_dicts = [i.entry_dict() for i in valid_set.parts]
         assert len(valid_set.parts) == 3
-        assert valid_set.parts[0].summary_component() == (
-            "Fake book 1",
-            "Fake description of book",
-            2,
-            "book",
-        )
-        assert valid_set.parts[0].entry_dict() == {
-            "tag": "700",
-            "ind1": "1",
-            "ind2": "2",
-            "subfields": [
-                ("a", "Bar, Foo,"),
-                ("d", "1980-"),
-                ("t", "Fake book 1."),
-                ("f", "2000."),
-                ("x", "9781234567897"),
-            ],
-        }
-        assert valid_set.parts[1].summary_component() == (
-            "Fake book 2",
-            "",
-            2,
-            "Playaway audiobook",
-        )
-        assert valid_set.parts[1].entry_dict() == {
-            "tag": "730",
-            "ind1": "0",
-            "ind2": "2",
-            "subfields": [("a", "Fake book 2."), ("x", "9780987654328")],
-        }
-        assert valid_set.parts[2].summary_component() == (
-            "Fake book 3!",
-            "Another book",
-            1,
-            "Large print",
-        )
-        assert valid_set.parts[2].entry_dict() == {
-            "tag": "700",
-            "ind1": "1",
-            "ind2": "2",
-            "subfields": [
-                ("a", "Bar, Foo."),
-                ("t", "Fake book 3!"),
-                ("f", "[2000-2001]"),
-                ("s", "Large print edition."),
-                ("x", "9780987654328"),
-            ],
-        }
+        assert summary_components == [
+            ("Fake book 1", "Fake description of book", 2, "book"),
+            ("Fake book 2", "", 2, "Playaway audiobook"),
+            ("Fake book 3!", "Another book", 1, "Large print"),
+        ]
+        assert entry_dicts == [
+            {
+                "tag": "700",
+                "ind1": "1",
+                "ind2": "2",
+                "subfields": [
+                    ("a", "Bar, Foo,"),
+                    ("d", "1980-"),
+                    ("t", "Fake book 1."),
+                    ("f", "2000."),
+                    ("x", "9781234567897"),
+                ],
+            },
+            {
+                "tag": "730",
+                "ind1": "0",
+                "ind2": "2",
+                "subfields": [("a", "Fake book 2."), ("x", "9780987654328")],
+            },
+            {
+                "tag": "700",
+                "ind1": "1",
+                "ind2": "2",
+                "subfields": [
+                    ("a", "Bar, Foo."),
+                    ("t", "Fake book 3!"),
+                    ("f", "[2000-2001]"),
+                    ("s", "Large print edition."),
+                    ("x", "9780987654328"),
+                ],
+            },
+        ]
 
     def test_teacher_set_special_format(self, stub_set_data, mock_worldcat_response):
         stub_set_data.special_formats = [
